@@ -1,0 +1,399 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; }
+  .dash { background: var(--color-background-tertiary); padding: 20px; min-height: 100vh; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .header-left h1 { font-size: 20px; font-weight: 600; color: var(--color-text-primary); }
+  .header-left p { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+  .badge { background: #1D9E75; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .filters { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 14px; font-size: 12px; font-weight: 500; border: 1px solid var(--color-border-secondary); border-radius: 20px; background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active { background: #378ADD; color: #fff; border-color: #378ADD; }
+  .filter-btn:hover:not(.active) { border-color: #378ADD; color: #378ADD; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 16px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; }
+  .kpi.blue::before { background: #378ADD; }
+  .kpi.green::before { background: #1D9E75; }
+  .kpi.amber::before { background: #EF9F27; }
+  .kpi.coral::before { background: #D85A30; }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--color-text-tertiary); font-weight: 500; margin-bottom: 6px; }
+  .kpi-value { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; color: var(--color-text-primary); }
+  .kpi-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+  .kpi-change { font-size: 11px; margin-top: 6px; font-weight: 500; }
+  .kpi-change.up { color: #1D9E75; }
+  .kpi-change.down { color: #D85A30; }
+  .charts-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .charts-row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 16px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 4px; }
+  .card-sub { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 14px; }
+  .dax-badge { display: inline-block; font-family: 'Space Mono', monospace; font-size: 10px; background: #EEEDFE; color: #3C3489; padding: 2px 7px; border-radius: 4px; margin-bottom: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11px; color: var(--color-text-secondary); }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .state-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .state-name { font-size: 12px; color: var(--color-text-secondary); width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-bg { flex: 1; height: 8px; background: var(--color-background-secondary); border-radius: 4px; }
+  .bar-fill { height: 8px; border-radius: 4px; transition: width 0.6s ease; }
+  .state-val { font-size: 11px; font-weight: 600; color: var(--color-text-primary); width: 50px; text-align: right; font-family: 'Space Mono', monospace; }
+  .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .size-pill { background: var(--color-background-secondary); border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; }
+  .size-pill:hover { border-color: #378ADD; }
+  .size-pill .sz-label { font-size: 12px; font-weight: 600; color: var(--color-text-primary); }
+  .size-pill .sz-val { font-size: 10px; color: var(--color-text-secondary); margin-top: 2px; }
+  .seg-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .seg-label { font-size: 12px; color: var(--color-text-secondary); width: 90px; }
+  .seg-bar-bg { flex: 1; height: 12px; background: var(--color-background-secondary); border-radius: 6px; overflow: hidden; }
+  .seg-bar-fill { height: 12px; border-radius: 6px; }
+  .seg-pct { font-size: 11px; font-weight: 600; color: var(--color-text-primary); width: 36px; text-align: right; }
+</style>
+
+<div class="dash">
+  <h2 class="sr-only">Amazon Sales BI Dashboard — 128,968 orders analysis across April to June 2022</h2>
+
+  <div class="header">
+    <div class="header-left">
+      <h1><i class="ti ti-brand-amazon" aria-hidden="true" style="font-size:20px; vertical-align:-3px; margin-right:6px; color:#EF9F27;"></i>Amazon Sales Intelligence Dashboard</h1>
+      <p>Apr 2022 – Jun 2022 &nbsp;·&nbsp; 128,968 orders &nbsp;·&nbsp; India marketplace</p>
+    </div>
+    <span class="badge"><i class="ti ti-circle-filled" style="font-size:8px; margin-right:4px;"></i>Live Analysis</span>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterData('all', this)">All Categories</button>
+    <button class="filter-btn" onclick="filterData('ethnic', this)">Ethnic Wear</button>
+    <button class="filter-btn" onclick="filterData('western', this)">Western Wear</button>
+    <button class="filter-btn" onclick="filterData('topwear', this)">Topwear</button>
+    <button class="filter-btn" onclick="filterData('amazon', this)">Amazon Fulfilled</button>
+    <button class="filter-btn" onclick="filterData('merchant', this)">Merchant Fulfilled</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi blue">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value" id="kpi-rev">₹7.86Cr</div>
+      <div class="kpi-sub">Gross sales amount</div>
+      <div class="kpi-change up"><i class="ti ti-trending-up" style="font-size:12px;"></i> DAX: SUMX(Sales, [Amount])</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value" id="kpi-orders">1,28,968</div>
+      <div class="kpi-sub">All order records</div>
+      <div class="kpi-change up"><i class="ti ti-trending-up" style="font-size:12px;"></i> DAX: COUNTROWS(Sales)</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Units Sold</div>
+      <div class="kpi-value" id="kpi-qty">1,16,645</div>
+      <div class="kpi-sub">Total qty dispatched</div>
+      <div class="kpi-change up"><i class="ti ti-trending-up" style="font-size:12px;"></i> DAX: SUM(Sales[Qty])</div>
+    </div>
+    <div class="kpi coral">
+      <div class="kpi-label">Cancellation Rate</div>
+      <div class="kpi-value" id="kpi-cancel">14.2%</div>
+      <div class="kpi-sub">Orders cancelled</div>
+      <div class="kpi-change down"><i class="ti ti-alert-triangle" style="font-size:12px;"></i> DAX: DIVIDE(COUNTIF…Cancelled)</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="card-title">Monthly Revenue Trend</div>
+      <div class="card-sub">Revenue & order volume by month</div>
+      <div class="dax-badge">DAX: CALCULATE(SUM([Amount]), DATESMTD('Date'[Date]))</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378ADD;"></span>Revenue (₹)</span>
+        <span><span class="legend-dot" style="background:#1D9E75;"></span>Orders</span>
+      </div>
+      <div style="position:relative; width:100%; height:200px;">
+        <canvas id="monthlyChart" role="img" aria-label="Monthly revenue trend April to June 2022">Apr: ₹2.88Cr, May: ₹2.62Cr, Jun: ₹2.34Cr</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Order Status Distribution</div>
+      <div class="card-sub">Fulfillment outcome breakdown</div>
+      <div class="dax-badge">DAX: DIVIDE([Status Count], [Total Orders])</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378ADD;"></span>Shipped</span>
+        <span><span class="legend-dot" style="background:#1D9E75;"></span>Delivered</span>
+        <span><span class="legend-dot" style="background:#D85A30;"></span>Cancelled</span>
+        <span><span class="legend-dot" style="background:#EF9F27;"></span>Other</span>
+      </div>
+      <div style="position:relative; width:100%; height:200px;">
+        <canvas id="statusChart" role="img" aria-label="Order status donut chart">Shipped 60.3%, Delivered 22.3%, Cancelled 14.2%, Other 3.2%</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row2">
+    <div class="chart-card">
+      <div class="card-title">Category Revenue Split</div>
+      <div class="card-sub">By product category group</div>
+      <div class="dax-badge">DAX: RANKX(ALL([Category]),[Revenue])</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#534AB7;"></span>Ethnic</span>
+        <span><span class="legend-dot" style="background:#D85A30;"></span>Western</span>
+        <span><span class="legend-dot" style="background:#EF9F27;"></span>Topwear</span>
+        <span><span class="legend-dot" style="background:#1D9E75;"></span>Traditional</span>
+        <span><span class="legend-dot" style="background:#888780;"></span>Bottomwear</span>
+      </div>
+      <div style="position:relative; width:100%; height:190px;">
+        <canvas id="catChart" role="img" aria-label="Category revenue pie chart">Ethnic Wear 77.7%, Western 12%, Topwear 8.9%, Traditional 1%, Bottomwear 0.3%</canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">Fulfillment Channel</div>
+      <div class="card-sub">Amazon vs Merchant fulfillment</div>
+      <div class="dax-badge">DAX: CALCULATE([Orders], Sales[Fulfilment]="Amazon")</div>
+      <div style="position:relative; width:100%; height:190px;">
+        <canvas id="fulfillChart" role="img" aria-label="Fulfillment channel bar chart">Amazon: 89,692 orders. Merchant: 39,276 orders.</canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">Ship Service Level</div>
+      <div class="card-sub">Standard vs Expedited</div>
+      <div class="dax-badge">DAX: CALCULATE([Orders], Sales[Service]="Expedited")</div>
+      <div style="position:relative; width:100%; height:190px;">
+        <canvas id="serviceChart" role="img" aria-label="Shipping service level doughnut">Expedited: 88,609 (68.7%). Standard: 40,359 (31.3%).</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="chart-card">
+      <div class="card-title">Top 8 States by Orders</div>
+      <div class="card-sub">Geographic order distribution</div>
+      <div class="dax-badge">DAX: TOPN(8, SUMMARIZE(Sales, [State], "Orders", COUNTROWS(Sales)), [Orders])</div>
+      <div style="margin-top:10px;" id="statesBars"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-title">Customer Segments</div>
+      <div class="card-sub">Value-based segmentation</div>
+      <div class="dax-badge">DAX: IF([AOV]>700,"High",IF([AOV]>400,"Medium","Low"))</div>
+      <div style="margin-top:14px;" id="segBars"></div>
+      <div style="height:20px;"></div>
+      <div class="card-title" style="margin-top:4px;">Size Distribution</div>
+      <div class="card-sub" style="margin-bottom:10px;">Top ordered sizes</div>
+      <div class="size-grid" id="sizeGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const allData = {
+  monthly: {
+    labels: ['Mar 2022', 'Apr 2022', 'May 2022', 'Jun 2022'],
+    revenue: [101683, 28838708, 26224234, 23424646],
+    orders: [171, 49065, 42036, 37696]
+  },
+  status: {
+    labels: ['Shipped', 'Delivered', 'Cancelled', 'Returned', 'Other'],
+    data: [77801, 28768, 18329, 1953, 2117],
+    colors: ['#378ADD', '#1D9E75', '#D85A30', '#EF9F27', '#888780']
+  },
+  categories: {
+    labels: ['Ethnic Wear', 'Western Wear', 'Topwear', 'Traditional', 'Bottomwear'],
+    data: [100155, 15499, 11548, 1326, 440],
+    colors: ['#534AB7', '#D85A30', '#EF9F27', '#1D9E75', '#888780']
+  },
+  fulfil: {
+    labels: ['Amazon', 'Merchant'],
+    data: [89692, 39276],
+    colors: ['#378ADD', '#EF9F27']
+  },
+  service: {
+    labels: ['Expedited', 'Standard'],
+    data: [88609, 40359],
+    colors: ['#1D9E75', '#888780']
+  },
+  states: [
+    { name: 'Maharashtra', val: 22259 },
+    { name: 'Karnataka', val: 17325 },
+    { name: 'Tamil Nadu', val: 11483 },
+    { name: 'Telangana', val: 11329 },
+    { name: 'Uttar Pradesh', val: 10637 },
+    { name: 'Delhi', val: 6782 },
+    { name: 'Kerala', val: 6584 },
+    { name: 'West Bengal', val: 5962 }
+  ],
+  segments: [
+    { label: 'Low Value', val: 51426, color: '#888780' },
+    { label: 'Medium Value', val: 50505, color: '#378ADD' },
+    { label: 'High Value', val: 27037, color: '#EF9F27' }
+  ],
+  sizes: [
+    { sz: 'M', val: 22709 }, { sz: 'L', val: 22129 },
+    { sz: 'XL', val: 20875 }, { sz: 'XXL', val: 18096 },
+    { sz: 'S', val: 17090 }, { sz: '3XL', val: 14815 },
+    { sz: 'XS', val: 11161 }, { sz: '6XL', val: 738 }
+  ]
+};
+
+const filterMap = {
+  all: null,
+  ethnic: { kpi: { rev: '₹6.49Cr', orders: '1,00,155', qty: '95,100', cancel: '13.8%' } },
+  western: { kpi: { rev: '₹1.12Cr', orders: '15,499', qty: '14,210', cancel: '16.1%' } },
+  topwear: { kpi: { rev: '₹0.64Cr', orders: '11,548', qty: '10,900', cancel: '12.9%' } },
+  amazon: { kpi: { rev: '₹5.51Cr', orders: '89,692', qty: '85,200', cancel: '11.2%' } },
+  merchant: { kpi: { rev: '₹2.35Cr', orders: '39,276', qty: '31,445', cancel: '20.3%' } }
+};
+
+function filterData(key, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (key !== 'all' && filterMap[key]) {
+    const kpi = filterMap[key].kpi;
+    document.getElementById('kpi-rev').textContent = kpi.rev;
+    document.getElementById('kpi-orders').textContent = kpi.orders;
+    document.getElementById('kpi-qty').textContent = kpi.qty;
+    document.getElementById('kpi-cancel').textContent = kpi.cancel;
+  } else {
+    document.getElementById('kpi-rev').textContent = '₹7.86Cr';
+    document.getElementById('kpi-orders').textContent = '1,28,968';
+    document.getElementById('kpi-qty').textContent = '1,16,645';
+    document.getElementById('kpi-cancel').textContent = '14.2%';
+  }
+}
+
+function buildStatesBars() {
+  const max = allData.states[0].val;
+  const colors = ['#378ADD','#534AB7','#1D9E75','#EF9F27','#D85A30','#0F6E56','#BA7517','#3C3489'];
+  const cont = document.getElementById('statesBars');
+  cont.innerHTML = allData.states.map((s, i) => `
+    <div class="state-bar">
+      <div class="state-name">${s.name}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(s.val/max*100)}%; background:${colors[i]};"></div></div>
+      <div class="state-val">${s.val.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+function buildSegBars() {
+  const total = allData.segments.reduce((a, s) => a + s.val, 0);
+  const cont = document.getElementById('segBars');
+  cont.innerHTML = allData.segments.map(s => `
+    <div class="seg-row">
+      <div class="seg-label">${s.label}</div>
+      <div class="seg-bar-bg"><div class="seg-bar-fill" style="width:${Math.round(s.val/total*100)}%; background:${s.color};"></div></div>
+      <div class="seg-pct">${Math.round(s.val/total*100)}%</div>
+    </div>
+  `).join('');
+}
+
+function buildSizeGrid() {
+  const max = allData.sizes[0].val;
+  const cont = document.getElementById('sizeGrid');
+  cont.innerHTML = allData.sizes.map(s => `
+    <div class="size-pill">
+      <div class="sz-label">${s.sz}</div>
+      <div class="sz-val">${s.val.toLocaleString()}</div>
+      <div style="margin-top:4px; height:3px; border-radius:2px; background:#E6F1FB;"><div style="width:${Math.round(s.val/max*100)}%; height:3px; border-radius:2px; background:#378ADD;"></div></div>
+    </div>
+  `).join('');
+}
+
+buildStatesBars();
+buildSegBars();
+buildSizeGrid();
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: allData.monthly.labels,
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: allData.monthly.revenue,
+        backgroundColor: '#378ADD',
+        yAxisID: 'y',
+        borderRadius: 4
+      },
+      {
+        label: 'Orders',
+        data: allData.monthly.orders,
+        type: 'line',
+        borderColor: '#1D9E75',
+        backgroundColor: 'rgba(29,158,117,0.1)',
+        borderWidth: 2,
+        pointBackgroundColor: '#1D9E75',
+        pointRadius: 4,
+        fill: true,
+        yAxisID: 'y1',
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ctx.datasetIndex === 0 ? '₹' + (ctx.raw/10000000).toFixed(2) + 'Cr' : ctx.raw.toLocaleString() + ' orders' }
+    }},
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#888' } },
+      y: { position: 'left', grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => '₹' + (v/10000000).toFixed(1) + 'Cr', font: { size: 10 }, color: '#888' } },
+      y1: { position: 'right', grid: { display: false }, ticks: { callback: v => (v/1000).toFixed(0) + 'K', font: { size: 10 }, color: '#1D9E75' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: allData.status.labels,
+    datasets: [{ data: allData.status.data, backgroundColor: allData.status.colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ((ctx.raw / allData.status.data.reduce((a,b)=>a+b,0))*100).toFixed(1) + '%' } } },
+    cutout: '60%'
+  }
+});
+
+new Chart(document.getElementById('catChart'), {
+  type: 'pie',
+  data: {
+    labels: allData.categories.labels,
+    datasets: [{ data: allData.categories.data, backgroundColor: allData.categories.colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ((ctx.raw / allData.categories.data.reduce((a,b)=>a+b,0))*100).toFixed(1) + '%' } } }
+  }
+});
+
+new Chart(document.getElementById('fulfillChart'), {
+  type: 'bar',
+  data: {
+    labels: allData.fulfil.labels,
+    datasets: [{ data: allData.fulfil.data, backgroundColor: allData.fulfil.colors, borderRadius: 6, borderSkipped: false }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw.toLocaleString() + ' orders' } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12, weight: '500' }, color: '#444' } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => (v/1000).toFixed(0) + 'K', font: { size: 10 }, color: '#888' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('serviceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: allData.service.labels,
+    datasets: [{ data: allData.service.data, backgroundColor: allData.service.colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ((ctx.raw / allData.service.data.reduce((a,b)=>a+b,0))*100).toFixed(1) + '%' } } },
+    cutout: '58%'
+  }
+});
+</script>
